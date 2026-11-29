@@ -2,7 +2,10 @@ import { NavLink, Outlet } from 'react-router'
 import Logo from './Logo.jsx'
 import UserMenu from './UserMenu.jsx'
 
-const links = [{ to: '/', label: 'Domov' }]
+const links = [
+  { to: '/', label: 'Domov', end: true },
+  { to: '/ucilnice', label: 'Učilnice' },
+]
 
 export default function Layout() {
   return (
@@ -18,7 +21,7 @@ export default function Layout() {
               <NavLink
                 key={link.to}
                 to={link.to}
-                end
+                end={link.end}
                 className={({ isActive }) =>
                   `text-sm font-semibold underline-offset-8 transition-colors ${
                     isActive ? 'text-paper underline decoration-moss decoration-2' : 'text-bone/75 hover:text-paper'

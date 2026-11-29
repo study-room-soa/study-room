@@ -43,6 +43,7 @@ def get_room(
         id,
         request.headers["Authorization"]
     )
+    return result
 
 # POST endpoints
 @router.post(
