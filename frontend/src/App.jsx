@@ -6,6 +6,8 @@ import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
+import RoomDetailPage from './pages/RoomDetailPage.jsx'
+import RoomsPage from './pages/RoomsPage.jsx'
 
 export default function App() {
   return (
@@ -18,6 +20,8 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
+          <Route path="ucilnice" element={<RoomsPage />} />
+          <Route path="ucilnice/:id" element={<RoomDetailPage />} />
         </Route>
       </Route>
 
