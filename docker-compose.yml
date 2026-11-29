@@ -1,0 +1,9 @@
+include:
+  - path: user-service/docker-compose.yml
+    env_file: .env
+  - path: room-service/docker-compose.yml
+    env_file: .env
+  - path: booking-service/docker-compose.yml
+    env_file: .env
+  - path: frontend/docker-compose.yml
+    env_file: .env
