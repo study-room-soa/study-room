@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using UserService.Contracts.Responses;
 
@@ -17,7 +18,7 @@ public static class ErrorHandlingSetup
                 var fields = context.ModelState
                     .Where(entry => entry.Value?.Errors.Count > 0)
                     .ToDictionary(
-                        entry => entry.Key,
+                        entry => JsonNamingPolicy.CamelCase.ConvertName(entry.Key),
                         entry => entry.Value!.Errors.Select(error => error.ErrorMessage).ToArray());
 
                 return new BadRequestObjectResult(new ErrorResponse("validation_failed", fields));

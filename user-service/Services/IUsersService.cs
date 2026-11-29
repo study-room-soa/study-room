@@ -11,5 +11,5 @@ public interface IUsersService
     Task<TokenResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken);
     Task<UserResponse> UpdateAsync(int currentUserId, int id, UpdateUserRequest request, CancellationToken cancellationToken);
     Task ChangePasswordAsync(int currentUserId, int id, ChangePasswordRequest request, CancellationToken cancellationToken);
-    Task DeleteAsync(int currentUserId, int id, CancellationToken cancellationToken);
+    Task DeleteAsync(int currentUserId, int id, string authorization, CancellationToken cancellationToken);
 }
