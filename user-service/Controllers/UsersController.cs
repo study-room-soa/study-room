@@ -58,9 +58,10 @@ public class UsersController(IUsersService users) : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
-        await users.DeleteAsync(User.GetUserId(), id, cancellationToken);
+        await users.DeleteAsync(User.GetUserId(), id, Request.Headers.Authorization.ToString(), cancellationToken);
         return NoContent();
     }
 
@@ -68,10 +69,11 @@ public class UsersController(IUsersService users) : ControllerBase
     [HttpDelete("me")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> DeleteMe(CancellationToken cancellationToken)
     {
         var currentUserId = User.GetUserId();
-        await users.DeleteAsync(currentUserId, currentUserId, cancellationToken);
+        await users.DeleteAsync(currentUserId, currentUserId, Request.Headers.Authorization.ToString(), cancellationToken);
         return NoContent();
     }
 }

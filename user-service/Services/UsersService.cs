@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using UserService.Auth;
+using UserService.Clients;
 using UserService.Contracts.Requests;
 using UserService.Contracts.Responses;
 using UserService.Data;
@@ -9,7 +10,7 @@ using UserService.Errors;
 
 namespace UserService.Services;
 
-public class UsersService(UserDbContext db, TokenService tokens) : IUsersService
+public class UsersService(UserDbContext db, TokenService tokens, IBookingClient booking) : IUsersService
 {
     public async Task<IReadOnlyList<UserResponse>> GetAllAsync(CancellationToken cancellationToken)
     {
@@ -87,10 +88,12 @@ public class UsersService(UserDbContext db, TokenService tokens) : IUsersService
         await SaveAsync(cancellationToken);
     }
 
-    public async Task DeleteAsync(int currentUserId, int id, CancellationToken cancellationToken)
+    public async Task DeleteAsync(int currentUserId, int id, string authorization, CancellationToken cancellationToken)
     {
         EnsureSelf(currentUserId, id);
         var user = await FindAsync(id, cancellationToken);
+
+        await booking.DeleteUserBookingsAsync(id, authorization, cancellationToken);
 
         db.Users.Remove(user);
         await SaveAsync(cancellationToken);
