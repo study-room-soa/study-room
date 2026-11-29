@@ -8,7 +8,8 @@ public interface IUsersService
     Task<IReadOnlyList<UserResponse>> GetAllAsync(CancellationToken cancellationToken);
     Task<UserResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
     Task<UserResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken);
-    Task<UserResponse> UpdateAsync(int id, UpdateUserRequest request, CancellationToken cancellationToken);
-    Task ChangePasswordAsync(int id, ChangePasswordRequest request, CancellationToken cancellationToken);
-    Task DeleteAsync(int id, CancellationToken cancellationToken);
+    Task<TokenResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken);
+    Task<UserResponse> UpdateAsync(int currentUserId, int id, UpdateUserRequest request, CancellationToken cancellationToken);
+    Task ChangePasswordAsync(int currentUserId, int id, ChangePasswordRequest request, CancellationToken cancellationToken);
+    Task DeleteAsync(int currentUserId, int id, CancellationToken cancellationToken);
 }

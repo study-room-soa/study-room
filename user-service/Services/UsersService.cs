@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using UserService.Auth;
 using UserService.Contracts.Requests;
 using UserService.Contracts.Responses;
 using UserService.Data;
@@ -8,7 +9,7 @@ using UserService.Errors;
 
 namespace UserService.Services;
 
-public class UsersService(UserDbContext db) : IUsersService
+public class UsersService(UserDbContext db, TokenService tokens) : IUsersService
 {
     public async Task<IReadOnlyList<UserResponse>> GetAllAsync(CancellationToken cancellationToken)
     {
@@ -45,8 +46,22 @@ public class UsersService(UserDbContext db) : IUsersService
         return UserResponse.From(user);
     }
 
-    public async Task<UserResponse> UpdateAsync(int id, UpdateUserRequest request, CancellationToken cancellationToken)
+    public async Task<TokenResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
     {
+        var email = NormalizeEmail(request.Email);
+        var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
+
+        if (user is null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
+        {
+            throw new UnauthorizedException("invalid_credentials");
+        }
+
+        return tokens.CreateToken(user);
+    }
+
+    public async Task<UserResponse> UpdateAsync(int currentUserId, int id, UpdateUserRequest request, CancellationToken cancellationToken)
+    {
+        EnsureSelf(currentUserId, id);
         var user = await FindAsync(id, cancellationToken);
         var email = NormalizeEmail(request.Email);
         await EnsureEmailIsFreeAsync(email, id, cancellationToken);
@@ -58,8 +73,9 @@ public class UsersService(UserDbContext db) : IUsersService
         return UserResponse.From(user);
     }
 
-    public async Task ChangePasswordAsync(int id, ChangePasswordRequest request, CancellationToken cancellationToken)
+    public async Task ChangePasswordAsync(int currentUserId, int id, ChangePasswordRequest request, CancellationToken cancellationToken)
     {
+        EnsureSelf(currentUserId, id);
         var user = await FindAsync(id, cancellationToken);
 
         if (!BCrypt.Net.BCrypt.Verify(request.CurrentPassword, user.PasswordHash))
@@ -71,12 +87,21 @@ public class UsersService(UserDbContext db) : IUsersService
         await SaveAsync(cancellationToken);
     }
 
-    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+    public async Task DeleteAsync(int currentUserId, int id, CancellationToken cancellationToken)
     {
+        EnsureSelf(currentUserId, id);
         var user = await FindAsync(id, cancellationToken);
 
         db.Users.Remove(user);
         await SaveAsync(cancellationToken);
+    }
+
+    private static void EnsureSelf(int currentUserId, int id)
+    {
+        if (currentUserId != id)
+        {
+            throw new ForbiddenException("forbidden");
+        }
     }
 
     private async Task<User> FindAsync(int id, CancellationToken cancellationToken)
