@@ -1,0 +1,236 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Review Service",
+    "description": "Microservice for managing room reviews and issue reports.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/reviews": {
+      "get": {
+        "summary": "Get reviews of a room, newest first",
+        "parameters": [
+          { "name": "roomId", "in": "query", "required": true, "schema": { "$ref": "#/components/schemas/Id" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of reviews",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Review" } }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationFailed" }
+        }
+      },
+      "post": {
+        "summary": "Create a review",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ReviewCreate" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Review created",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Review" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationFailed" }
+        }
+      }
+    },
+    "/reviews/rating/{roomId}": {
+      "get": {
+        "summary": "Get the average rating of a room (used by Room Service)",
+        "parameters": [
+          { "name": "roomId", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Average rating, null when the room has no reviews",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Rating" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationFailed" }
+        }
+      }
+    },
+    "/reviews/{id}": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } }
+      ],
+      "put": {
+        "summary": "Update a review",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ReviewUpdate" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Review updated",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Review" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "summary": "Delete a review",
+        "responses": {
+          "204": { "description": "Review deleted" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/issues": {
+      "post": {
+        "summary": "Report an issue in a room",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/IssueCreate" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Issue reported",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Issue" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationFailed" }
+        }
+      }
+    },
+    "/issues/{id}/resolve": {
+      "put": {
+        "summary": "Mark an issue as resolved",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Issue resolved",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Issue" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/issues/{id}": {
+      "delete": {
+        "summary": "Delete an issue report",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } }
+        ],
+        "responses": {
+          "204": { "description": "Issue report deleted" },
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Id": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "roomId": { "type": "integer" },
+          "userId": { "type": "integer" },
+          "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "comment": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ReviewCreate": {
+        "type": "object",
+        "required": ["userId", "roomId", "rating", "comment"],
+        "properties": {
+          "userId": { "$ref": "#/components/schemas/Id" },
+          "roomId": { "$ref": "#/components/schemas/Id" },
+          "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "comment": { "type": "string" }
+        }
+      },
+      "ReviewUpdate": {
+        "type": "object",
+        "required": ["rating", "comment"],
+        "properties": {
+          "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "comment": { "type": "string" }
+        }
+      },
+      "Rating": {
+        "type": "object",
+        "properties": {
+          "roomId": { "type": "integer" },
+          "averageRating": { "type": "number", "nullable": true },
+          "count": { "type": "integer" }
+        }
+      },
+      "Issue": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "roomId": { "type": "integer" },
+          "userId": { "type": "integer" },
+          "description": { "type": "string" },
+          "resolved": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "IssueCreate": {
+        "type": "object",
+        "required": ["userId", "roomId", "description"],
+        "properties": {
+          "userId": { "$ref": "#/components/schemas/Id" },
+          "roomId": { "$ref": "#/components/schemas/Id" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": { "type": "string", "enum": ["validation_failed", "not_found", "internal_error"] }
+        }
+      }
+    },
+    "responses": {
+      "ValidationFailed": {
+        "description": "Invalid input",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": "validation_failed" }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Not found",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": "not_found" }
+          }
+        }
+      }
+    }
+  }
+}
