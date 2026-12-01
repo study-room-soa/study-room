@@ -5,8 +5,6 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${NOTIFICATION_DB_NAME}
-    ports:
-      - "127.0.0.1:5435:5432"
     volumes:
       - notification-db-data:/var/lib/postgresql/data
     healthcheck:
@@ -15,6 +13,16 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  notification-service:
+    build: .
+    ports:
+      - "3001:3000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@notification-db:5432/${NOTIFICATION_DB_NAME}
+    depends_on:
+      notification-db:
+        condition: service_healthy
 
 volumes:
   notification-db-data:

@@ -1,5 +1,5 @@
 const express = require('express')
-const { init } = require('./db')
+const { pool, init } = require('./db')
 const notifications = require('./notifications')
 const preferences = require('./preferences')
 const openapi = require('./openapi.json')
@@ -20,5 +20,6 @@ app.use((err, req, res, next) => {
 })
 
 init().then(() => {
-  app.listen(3000, () => console.log('Notification Service listening on port 3000'))
+  const server = app.listen(3000, () => console.log('Notification Service listening on port 3000'))
+  process.on('SIGTERM', () => server.close(() => pool.end()))
 })
