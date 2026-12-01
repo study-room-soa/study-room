@@ -1,5 +1,6 @@
 const express = require('express')
 const { pool, init } = require('./db')
+const auth = require('./auth')
 const notifications = require('./notifications')
 const preferences = require('./preferences')
 const openapi = require('./openapi.json')
@@ -7,8 +8,8 @@ const openapi = require('./openapi.json')
 const app = express()
 app.use(express.json())
 
-app.use('/notifications', notifications)
-app.use('/preferences', preferences)
+app.use('/notifications', auth, notifications)
+app.use('/preferences', auth, preferences)
 
 app.get('/openapi.json', (req, res) => res.json(openapi))
 

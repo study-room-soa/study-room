@@ -8,6 +8,7 @@ const isId = (value) => Number.isInteger(value) && value >= 1 && value <= 214748
 router.get('/:userId', async (req, res) => {
   const userId = Number(req.params.userId)
   if (!isId(userId)) return res.status(400).json({ error: 'validation_failed' })
+  if (userId !== req.userId) return res.status(403).json({ error: 'forbidden' })
 
   const { rows } = await pool.query(
     'SELECT user_id AS "userId", enabled FROM notification_preferences WHERE user_id = $1',
@@ -22,6 +23,7 @@ router.post('/', async (req, res) => {
   if (!isId(userId) || typeof enabled !== 'boolean') {
     return res.status(400).json({ error: 'validation_failed' })
   }
+  if (userId !== req.userId) return res.status(403).json({ error: 'forbidden' })
 
   const { rows } = await pool.query(
     'INSERT INTO notification_preferences (user_id, enabled) VALUES ($1, $2) ON CONFLICT (user_id) DO NOTHING RETURNING user_id AS "userId", enabled',
@@ -37,6 +39,7 @@ router.put('/:userId', async (req, res) => {
   if (!isId(userId) || typeof enabled !== 'boolean') {
     return res.status(400).json({ error: 'validation_failed' })
   }
+  if (userId !== req.userId) return res.status(403).json({ error: 'forbidden' })
 
   const { rows } = await pool.query(
     'UPDATE notification_preferences SET enabled = $2 WHERE user_id = $1 RETURNING user_id AS "userId", enabled',
@@ -49,6 +52,7 @@ router.put('/:userId', async (req, res) => {
 router.delete('/:userId', async (req, res) => {
   const userId = Number(req.params.userId)
   if (!isId(userId)) return res.status(400).json({ error: 'validation_failed' })
+  if (userId !== req.userId) return res.status(403).json({ error: 'forbidden' })
 
   const { rowCount } = await pool.query('DELETE FROM notification_preferences WHERE user_id = $1', [userId])
   if (!rowCount) return res.status(404).json({ error: 'not_found' })
