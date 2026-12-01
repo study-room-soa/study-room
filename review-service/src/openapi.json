@@ -5,6 +5,7 @@
     "description": "Microservice for managing room reviews and issue reports.",
     "version": "1.0.0"
   },
+  "security": [{ "bearerAuth": [] }],
   "paths": {
     "/reviews": {
       "get": {
@@ -21,7 +22,8 @@
               }
             }
           },
-          "400": { "$ref": "#/components/responses/ValidationFailed" }
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
         }
       },
       "post": {
@@ -39,7 +41,9 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/Review" } }
             }
           },
-          "400": { "$ref": "#/components/responses/ValidationFailed" }
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
         }
       }
     },
@@ -56,7 +60,8 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/Rating" } }
             }
           },
-          "400": { "$ref": "#/components/responses/ValidationFailed" }
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
         }
       }
     },
@@ -80,6 +85,7 @@
             }
           },
           "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
           "404": { "$ref": "#/components/responses/NotFound" }
         }
       },
@@ -88,6 +94,7 @@
         "responses": {
           "204": { "description": "Review deleted" },
           "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
           "404": { "$ref": "#/components/responses/NotFound" }
         }
       }
@@ -108,7 +115,9 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/Issue" } }
             }
           },
-          "400": { "$ref": "#/components/responses/ValidationFailed" }
+          "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
         }
       }
     },
@@ -126,6 +135,7 @@
             }
           },
           "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
           "404": { "$ref": "#/components/responses/NotFound" }
         }
       }
@@ -139,12 +149,16 @@
         "responses": {
           "204": { "description": "Issue report deleted" },
           "400": { "$ref": "#/components/responses/ValidationFailed" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
           "404": { "$ref": "#/components/responses/NotFound" }
         }
       }
     }
   },
   "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    },
     "schemas": {
       "Id": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
       "Review": {
@@ -208,7 +222,7 @@
         "type": "object",
         "required": ["error"],
         "properties": {
-          "error": { "type": "string", "enum": ["validation_failed", "not_found", "internal_error"] }
+          "error": { "type": "string", "enum": ["validation_failed", "missing_token", "token_expired", "invalid_token", "forbidden", "not_found", "internal_error"] }
         }
       }
     },
@@ -219,6 +233,27 @@
           "application/json": {
             "schema": { "$ref": "#/components/schemas/Error" },
             "example": { "error": "validation_failed" }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Missing, expired or invalid JWT",
+        "headers": {
+          "WWW-Authenticate": { "schema": { "type": "string", "example": "Bearer" } }
+        },
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": "token_expired" }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The user ID does not match the user in the JWT",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": "forbidden" }
           }
         }
       },

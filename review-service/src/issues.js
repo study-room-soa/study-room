@@ -11,6 +11,7 @@ router.post('/', async (req, res) => {
   if (!isId(userId) || !isId(roomId) || typeof description !== 'string' || !description.trim()) {
     return res.status(400).json({ error: 'validation_failed' })
   }
+  if (userId !== req.userId) return res.status(403).json({ error: 'forbidden' })
 
   const { rows } = await pool.query(
     `INSERT INTO issue_reports (user_id, room_id, description) VALUES ($1, $2, $3) RETURNING ${COLUMNS}`,
@@ -35,7 +36,7 @@ router.delete('/:id', async (req, res) => {
   const id = Number(req.params.id)
   if (!isId(id)) return res.status(400).json({ error: 'validation_failed' })
 
-  const { rowCount } = await pool.query('DELETE FROM issue_reports WHERE id = $1', [id])
+  const { rowCount } = await pool.query('DELETE FROM issue_reports WHERE id = $1 AND user_id = $2', [id, req.userId])
   if (!rowCount) return res.status(404).json({ error: 'not_found' })
   res.status(204).end()
 })

@@ -34,6 +34,7 @@ router.post('/', async (req, res) => {
   if (!isId(userId) || !isId(roomId) || !isRating(rating) || typeof comment !== 'string') {
     return res.status(400).json({ error: 'validation_failed' })
   }
+  if (userId !== req.userId) return res.status(403).json({ error: 'forbidden' })
 
   const { rows } = await pool.query(
     `INSERT INTO reviews (user_id, room_id, rating, comment) VALUES ($1, $2, $3, $4) RETURNING ${COLUMNS}`,
@@ -50,8 +51,8 @@ router.put('/:id', async (req, res) => {
   }
 
   const { rows } = await pool.query(
-    `UPDATE reviews SET rating = $2, comment = $3 WHERE id = $1 RETURNING ${COLUMNS}`,
-    [id, rating, comment]
+    `UPDATE reviews SET rating = $2, comment = $3 WHERE id = $1 AND user_id = $4 RETURNING ${COLUMNS}`,
+    [id, rating, comment, req.userId]
   )
   if (!rows.length) return res.status(404).json({ error: 'not_found' })
   res.json(rows[0])
@@ -61,7 +62,7 @@ router.delete('/:id', async (req, res) => {
   const id = Number(req.params.id)
   if (!isId(id)) return res.status(400).json({ error: 'validation_failed' })
 
-  const { rowCount } = await pool.query('DELETE FROM reviews WHERE id = $1', [id])
+  const { rowCount } = await pool.query('DELETE FROM reviews WHERE id = $1 AND user_id = $2', [id, req.userId])
   if (!rowCount) return res.status(404).json({ error: 'not_found' })
   res.status(204).end()
 })
