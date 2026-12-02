@@ -28,6 +28,7 @@
       },
       "post": {
         "summary": "Create a review",
+        "description": "Calls Booking Service (GET /bookings?userId=&roomId=) with the same JWT. Only a user with a booking for this room that is not cancelled may review it, otherwise 403.",
         "requestBody": {
           "required": true,
           "content": {
@@ -43,7 +44,16 @@
           },
           "400": { "$ref": "#/components/responses/ValidationFailed" },
           "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/Forbidden" }
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "502": {
+            "description": "Booking Service is unavailable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "booking_service_unavailable" }
+              }
+            }
+          }
         }
       }
     },

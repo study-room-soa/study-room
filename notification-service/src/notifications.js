@@ -30,9 +30,15 @@ router.post('/', async (req, res) => {
   )
   if (preference && !preference.enabled) return res.status(204).end()
 
+  // user's name for the text (call 6 to User Service), 2 s so Booking's 5 s timeout still covers the insert
+  const user = await fetch(`${process.env.USER_SERVICE_URL}/users/${userId}`, {
+    headers: { authorization: req.headers.authorization },
+    signal: AbortSignal.timeout(2000)
+  }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+
   const { rows } = await pool.query(
     'INSERT INTO notifications (user_id, message) VALUES ($1, $2) RETURNING id, user_id AS "userId", message, read, created_at AS "createdAt"',
-    [userId, message]
+    [userId, user ? `Hi ${user.name}! ${message}` : message]
   )
   res.status(201).json(rows[0])
 })

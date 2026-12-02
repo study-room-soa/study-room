@@ -21,6 +21,7 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@review-db:5432/${REVIEW_DB_NAME:-review_db}
       JWT_SECRET: ${JWT_SECRET}
+      BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
     depends_on:
       review-db:
         condition: service_healthy
