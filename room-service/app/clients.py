@@ -9,8 +9,7 @@ client = httpx.Client(base_url=REVIEW_SERVICE_URL, timeout=5.0)
 def get_average_rating(room_id: int, authorization: str) -> float | None:
     try:
         response = client.get(
-            "/reviews",
-            params={"roomId": room_id},
+            f"/reviews/rating/{room_id}",
             headers={"Authorization": authorization}
         )
 
