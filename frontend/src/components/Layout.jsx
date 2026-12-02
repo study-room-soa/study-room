@@ -6,6 +6,7 @@ import UserMenu from './UserMenu.jsx'
 const links = [
   { to: '/', label: 'Domov', end: true },
   { to: '/ucilnice', label: 'Učilnice' },
+  { to: '/rezervacije', label: 'Moje rezervacije' },
 ]
 
 export default function Layout() {
