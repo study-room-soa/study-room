@@ -7,3 +7,7 @@ include:
     env_file: .env
   - path: frontend/docker-compose.yml
     env_file: .env
+  - path: notification-service/docker-compose.yml
+    env_file: .env
+  - path: review-service/docker-compose.yml
+    env_file: .env
