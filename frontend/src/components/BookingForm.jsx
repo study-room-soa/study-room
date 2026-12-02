@@ -5,6 +5,7 @@ import { createBooking } from '../api/bookings.js'
 import { useAuth } from '../auth/context.js'
 import { errorMessage } from '../lib/errors.js'
 import { dayFormat, timeFormat } from '../lib/format.js'
+import { announceNotificationsChanged } from '../lib/notifications.js'
 import Button from './Button.jsx'
 import TextField from './TextField.jsx'
 
@@ -56,6 +57,7 @@ export default function BookingForm({ roomId }) {
         endTime: new Date(`${form.date}T${form.end}`).toISOString(),
       })
       setConfirmed(booking)
+      announceNotificationsChanged()
       toast.success('Rezervacija je potrjena.')
     } catch (error) {
       if (error.response?.status !== 401) setFormError(errorMessage(error))

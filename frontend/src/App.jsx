@@ -5,6 +5,7 @@ import Layout from './components/Layout.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import NotificationsPage from './pages/NotificationsPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import RoomDetailPage from './pages/RoomDetailPage.jsx'
 import RoomsPage from './pages/RoomsPage.jsx'
@@ -22,6 +23,7 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="ucilnice" element={<RoomsPage />} />
           <Route path="ucilnice/:id" element={<RoomDetailPage />} />
+          <Route path="obvestila" element={<NotificationsPage />} />
         </Route>
       </Route>
 

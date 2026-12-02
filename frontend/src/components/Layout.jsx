@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
 import Logo from './Logo.jsx'
+import NotificationBell from './NotificationBell.jsx'
 import UserMenu from './UserMenu.jsx'
 
 const links = [
@@ -33,7 +34,8 @@ export default function Layout() {
             ))}
           </nav>
 
-          <div className="col-start-3 justify-self-end">
+          <div className="col-start-3 flex items-center gap-2 justify-self-end">
+            <NotificationBell />
             <UserMenu />
           </div>
         </div>
