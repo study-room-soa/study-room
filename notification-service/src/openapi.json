@@ -34,6 +34,7 @@
       },
       "post": {
         "summary": "Create a notification",
+        "description": "Called by Booking Service. Gets the user's name from User Service (GET /users/{id}) with the same JWT and adds it to the text. If User Service does not answer, the notification is stored without the name.",
         "requestBody": {
           "required": true,
           "content": {

@@ -36,6 +36,14 @@ router.post('/', async (req, res) => {
   }
   if (userId !== req.userId) return res.status(403).json({ error: 'forbidden' })
 
+  // only a user with a booking for this room may review it (call 5 to Booking Service)
+  const bookings = await fetch(`${process.env.BOOKING_SERVICE_URL}/bookings?userId=${userId}&roomId=${roomId}`, {
+    headers: { authorization: req.headers.authorization },
+    signal: AbortSignal.timeout(5000)
+  }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+  if (!bookings) return res.status(502).json({ error: 'booking_service_unavailable' })
+  if (!bookings.some((b) => b.status !== 'cancelled')) return res.status(403).json({ error: 'forbidden' })
+
   const { rows } = await pool.query(
     `INSERT INTO reviews (user_id, room_id, rating, comment) VALUES ($1, $2, $3, $4) RETURNING ${COLUMNS}`,
     [userId, roomId, rating, comment]
