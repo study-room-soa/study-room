@@ -4,6 +4,7 @@ import { toast } from 'react-toastify'
 import { createBooking } from '../api/bookings.js'
 import { useAuth } from '../auth/context.js'
 import { errorMessage } from '../lib/errors.js'
+import { dayFormat, timeFormat } from '../lib/format.js'
 import Button from './Button.jsx'
 import TextField from './TextField.jsx'
 
@@ -11,9 +12,6 @@ function toDateInput(date) {
   const pad = (value) => String(value).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
-
-const timeFormat = new Intl.DateTimeFormat('sl-SI', { hour: '2-digit', minute: '2-digit' })
-const dayFormat = new Intl.DateTimeFormat('sl-SI', { weekday: 'long', day: 'numeric', month: 'long' })
 
 function validate({ date, start, end }) {
   const errors = {}
