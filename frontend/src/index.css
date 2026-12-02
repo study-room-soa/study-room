@@ -1,10 +1,42 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
+@import "tailwindcss";
+
+@theme {
+  --color-noir: #4c3d19;
+  --color-kombu: #354024;
+  --color-moss: #889063;
+  --color-tan: #cfbb99;
+  --color-bone: #e5d7c4;
+  --color-paper: #f6f1e9;
+  --color-brick: #9a4a2e;
+
+  --font-sans: "Nunito Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Nunito Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
 }
 
-main {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 24px;
+@layer base {
+  body {
+    @apply bg-paper text-noir font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+}
+
+:root {
+  --toastify-font-family: "Nunito Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --toastify-color-light: #fbf8f3;
+  --toastify-text-color-light: #4c3d19;
+  --toastify-color-success: #354024;
+  --toastify-color-info: #889063;
+  --toastify-color-error: #9a4a2e;
+  --toastify-color-progress-light: #889063;
+}
+
+.Toastify__toast {
+  border: 1px solid #cfbb99;
+  border-radius: 10px;
+  box-shadow: none;
 }
