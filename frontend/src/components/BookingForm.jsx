@@ -1,32 +1,15 @@
 import { CalendarCheck } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { toast } from 'react-toastify'
 import { createBooking } from '../api/bookings.js'
 import { useAuth } from '../auth/context.js'
+import { slotToIso, toDateInput, validateSlot } from '../lib/bookings.js'
 import { errorMessage } from '../lib/errors.js'
 import { dayFormat, timeFormat } from '../lib/format.js'
 import { announceNotificationsChanged } from '../lib/notifications.js'
 import Button from './Button.jsx'
 import TextField from './TextField.jsx'
-
-function toDateInput(date) {
-  const pad = (value) => String(value).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
-
-function validate({ date, start, end }) {
-  const errors = {}
-  if (!date) errors.date = 'Izberite datum.'
-  if (!start) errors.start = 'Izberite začetek.'
-  if (!end) errors.end = 'Izberite konec.'
-  if (Object.keys(errors).length > 0) return errors
-
-  const startTime = new Date(`${date}T${start}`)
-  const endTime = new Date(`${date}T${end}`)
-  if (startTime <= new Date()) errors.start = 'Začetek mora biti v prihodnosti.'
-  if (endTime <= startTime) errors.end = 'Konec mora biti za začetkom.'
-  return errors
-}
 
 export default function BookingForm({ roomId }) {
   const { user } = useAuth()
@@ -44,7 +27,7 @@ export default function BookingForm({ roomId }) {
     setFormError('')
     setConfirmed(null)
 
-    const validation = validate(form)
+    const validation = validateSlot(form)
     setErrors(validation)
     if (Object.keys(validation).length > 0) return
 
@@ -53,8 +36,7 @@ export default function BookingForm({ roomId }) {
       const booking = await createBooking({
         userId: user.id,
         roomId,
-        startTime: new Date(`${form.date}T${form.start}`).toISOString(),
-        endTime: new Date(`${form.date}T${form.end}`).toISOString(),
+        ...slotToIso(form),
       })
       setConfirmed(booking)
       announceNotificationsChanged()
@@ -83,7 +65,10 @@ export default function BookingForm({ roomId }) {
             <CalendarCheck className="mt-0.5 size-4 shrink-0 text-moss" aria-hidden="true" />
             <p>
               Rezervirano za <span className="font-bold">{dayFormat.format(new Date(confirmed.startTime))}</span>,{' '}
-              {timeFormat.format(new Date(confirmed.startTime))}–{timeFormat.format(new Date(confirmed.endTime))}.
+              {timeFormat.format(new Date(confirmed.startTime))}–{timeFormat.format(new Date(confirmed.endTime))}.{' '}
+              <Link to="/rezervacije" className="font-bold underline underline-offset-4 hover:text-bone">
+                Moje rezervacije
+              </Link>
             </p>
           </div>
         )}

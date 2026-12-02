@@ -4,6 +4,7 @@ import RequireAuth from './auth/RequireAuth.jsx'
 import Layout from './components/Layout.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import MyBookingsPage from './pages/MyBookingsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import NotificationsPage from './pages/NotificationsPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
@@ -23,6 +24,7 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="ucilnice" element={<RoomsPage />} />
           <Route path="ucilnice/:id" element={<RoomDetailPage />} />
+          <Route path="rezervacije" element={<MyBookingsPage />} />
           <Route path="obvestila" element={<NotificationsPage />} />
         </Route>
       </Route>
