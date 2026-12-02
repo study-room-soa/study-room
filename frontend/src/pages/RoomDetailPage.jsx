@@ -4,9 +4,12 @@ import { Link, useParams } from 'react-router'
 import { getBuildings, getRoom } from '../api/rooms.js'
 import heroImage from '../assets/images/hero-library.jpg'
 import BookingForm from '../components/BookingForm.jsx'
+import IssueReport from '../components/IssueReport.jsx'
 import PageBanner from '../components/PageBanner.jsx'
+import RoomReviews from '../components/RoomReviews.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import { errorMessage } from '../lib/errors.js'
+import { ratingFormat } from '../lib/format.js'
 import { capacityLabel, floorLabel, roomImage } from '../lib/rooms.js'
 
 const rules = [
@@ -15,8 +18,6 @@ const rules = [
   'Če učilnice ne potrebujete več, rezervacijo pravočasno odpovejte.',
   'Prostor pustite urejen za naslednjo skupino.',
 ]
-
-const ratingFormat = new Intl.NumberFormat('sl-SI', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 function Fact({ icon: Icon, label, value }) {
   return (
@@ -37,11 +38,13 @@ export default function RoomDetailPage() {
   const roomId = Number(id)
   const [room, setRoom] = useState(null)
   const [building, setBuilding] = useState(null)
+  const [liveRating, setLiveRating] = useState(undefined)
   const [error, setError] = useState('')
 
   useEffect(() => {
     let active = true
     setRoom(null)
+    setLiveRating(undefined)
     setError('')
     Promise.all([getRoom(roomId), getBuildings()])
       .then(([roomData, buildings]) => {
@@ -54,6 +57,8 @@ export default function RoomDetailPage() {
       active = false
     }
   }, [roomId])
+
+  const rating = liveRating !== undefined ? liveRating : room?.averageRating
 
   const crumbs = [{ label: 'Domov', to: '/' }, { label: 'Učilnice', to: '/ucilnice' }, { label: room?.name ?? 'Učilnica' }]
 
@@ -106,10 +111,10 @@ export default function RoomDetailPage() {
                       </p>
                     )}
                   </div>
-                  <p className="flex items-center gap-1.5 text-sm font-semibold text-noir">
-                    <Star className="size-4 fill-tan text-tan" aria-hidden="true" />
-                    {room.averageRating != null ? `${ratingFormat.format(room.averageRating)} / 5` : 'Še brez ocen'}
-                  </p>
+                  <a href="#ocene" className="flex items-center gap-1.5 text-sm font-semibold text-noir hover:text-kombu">
+                    <Star className="size-4 fill-moss text-moss" aria-hidden="true" />
+                    {rating != null ? `${ratingFormat.format(rating)} / 5` : 'Še brez ocen'}
+                  </a>
                 </div>
 
                 <div className="mt-6 grid gap-4 border-t border-tan/60 pt-6 sm:grid-cols-3">
@@ -139,6 +144,15 @@ export default function RoomDetailPage() {
                     </li>
                   ))}
                 </ul>
+              </section>
+
+              <section id="ocene" className="mt-12 scroll-mt-6">
+                <SectionHeading
+                  title="Ocene in izkušnje"
+                  description="Kako se v tej učilnici učijo drugi študenti? Preberite njihove vtise in delite svojega, ko prostor preizkusite."
+                />
+                <RoomReviews roomId={roomId} onRatingChange={setLiveRating} />
+                <IssueReport roomId={roomId} />
               </section>
             </>
           )}

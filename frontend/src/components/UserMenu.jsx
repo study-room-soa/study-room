@@ -1,15 +1,8 @@
 import { ChevronDown, LogOut } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth/context.js'
+import { initials } from '../lib/format.js'
 
-function initials(name = '') {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('')
-}
 
 export default function UserMenu() {
   const { user, signOut } = useAuth()

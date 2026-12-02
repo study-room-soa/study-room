@@ -9,3 +9,8 @@ export async function login({ email, password }) {
   const { data } = await api.post('/users/login', { email, password })
   return data
 }
+
+export async function getUser(id) {
+  const { data } = await api.get(`/users/${id}`)
+  return data
+}
