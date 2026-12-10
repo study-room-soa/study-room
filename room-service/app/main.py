@@ -6,6 +6,7 @@ from .database import Base, engine
 from . import models
 from .routes import router
 from .clients import client
+from .middleware import logging_middleware
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -24,6 +25,7 @@ app = FastAPI(
 )
 
 app.include_router(router)
+app.middleware("http")(logging_middleware)
 
 @app.exception_handler(HTTPException)
 async def custom_exception_handler(

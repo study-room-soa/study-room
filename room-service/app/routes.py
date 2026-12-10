@@ -41,7 +41,8 @@ def get_room(
     result = RoomDetailResponse.model_validate(room)
     result.average_rating = get_average_rating(
         id,
-        request.headers["Authorization"]
+        request.headers["Authorization"],
+        request.state.correlation_id
     )
     return result
 
