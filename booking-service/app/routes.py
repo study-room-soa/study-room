@@ -97,7 +97,7 @@ def create_booking(
             detail="Cannot create booking for another user"
         )
 
-    check_user_exists(data.user_id, request.headers["Authorization"])
+    check_user_exists(data.user_id, request.headers["Authorization"], request.state.correlation_id)
     validate_booking(
         db,
         data.room_id,
@@ -116,7 +116,8 @@ def create_booking(
     send_notification(
         booking.user_id,
         f"Your booking #{booking.id} has been confirmed.",
-        request.headers["Authorization"]
+        request.headers["Authorization"],
+        request.state.correlation_id
     )
     return booking
 
