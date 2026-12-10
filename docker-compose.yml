@@ -1,13 +1,153 @@
-include:
-  - path: user-service/docker-compose.yml
-    env_file: .env
-  - path: room-service/docker-compose.yml
-    env_file: .env
-  - path: booking-service/docker-compose.yml
-    env_file: .env
-  - path: frontend/docker-compose.yml
-    env_file: .env
-  - path: notification-service/docker-compose.yml
-    env_file: .env
-  - path: review-service/docker-compose.yml
-    env_file: .env
+services:
+  room-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${ROOM_DB_NAME}
+    volumes:
+      - room-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${ROOM_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  room-service:
+    build: ./room-service
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@room-db:5432/${ROOM_DB_NAME}
+      REVIEW_SERVICE_URL: ${REVIEW_SERVICE_URL}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      room-db:
+        condition: service_healthy
+
+  booking-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${BOOKING_DB_NAME}
+    volumes:
+      - booking-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${BOOKING_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  booking-service:
+    build: ./booking-service
+    ports:
+      - "8001:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@booking-db:5432/${BOOKING_DB_NAME}
+      USER_SERVICE_URL: ${USER_SERVICE_URL}
+      NOTIFICATION_SERVICE_URL: ${NOTIFICATION_SERVICE_URL}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      booking-db:
+        condition: service_healthy
+
+  user-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${USER_DB_NAME}
+    volumes:
+      - user-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${USER_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  user-service:
+    build: ./user-service
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: Host=user-db;Port=5432;Database=${USER_DB_NAME};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_MIN: ${JWT_EXPIRES_MIN}
+      BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
+    depends_on:
+      user-db:
+        condition: service_healthy
+
+  review-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${REVIEW_DB_NAME:-review_db}
+    volumes:
+      - review-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER} -d ${REVIEW_DB_NAME:-review_db}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  review-service:
+    build: ./review-service
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@review-db:5432/${REVIEW_DB_NAME:-review_db}
+      JWT_SECRET: ${JWT_SECRET}
+      BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
+    depends_on:
+      review-db:
+        condition: service_healthy
+
+  notification-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${NOTIFICATION_DB_NAME:-notification_db}
+    volumes:
+      - notification-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER} -d ${NOTIFICATION_DB_NAME:-notification_db}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  notification-service:
+    build: ./notification-service
+    ports:
+      - "3001:3000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@notification-db:5432/${NOTIFICATION_DB_NAME:-notification_db}
+      JWT_SECRET: ${JWT_SECRET}
+      USER_SERVICE_URL: ${USER_SERVICE_URL}
+    depends_on:
+      notification-db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+
+volumes:
+  room-db-data:
+  booking-db-data:
+  user-db-data:
+  review-db-data:
+  notification-db-data:
