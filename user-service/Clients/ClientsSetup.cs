@@ -7,11 +7,14 @@ public static class ClientsSetup
         var bookingUrl = configuration["BOOKING_SERVICE_URL"]
             ?? throw new InvalidOperationException("BOOKING_SERVICE_URL is not set.");
 
+        services.AddTransient<CorrelationIdHandler>();
+
         services.AddHttpClient<IBookingClient, BookingClient>(client =>
-        {
-            client.BaseAddress = new Uri(bookingUrl.TrimEnd('/') + "/");
-            client.Timeout = TimeSpan.FromSeconds(5);
-        });
+            {
+                client.BaseAddress = new Uri(bookingUrl.TrimEnd('/') + "/");
+                client.Timeout = TimeSpan.FromSeconds(5);
+            })
+            .AddHttpMessageHandler<CorrelationIdHandler>();
 
         return services;
     }
