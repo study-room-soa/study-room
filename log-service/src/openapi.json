@@ -1,0 +1,129 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "StudyRoom Log Service",
+    "version": "1.0.0",
+    "description": "Prenos logov iz RabbitMQ vrste v bazo, pregled in brisanje."
+  },
+  "paths": {
+    "/logs": {
+      "post": {
+        "summary": "Prenese vse loge iz RabbitMQ vrste v bazo",
+        "responses": {
+          "200": {
+            "description": "Število shranjenih in zavrženih logov",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransferResult" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      },
+      "delete": {
+        "summary": "Izbriše vse loge iz baze",
+        "responses": {
+          "200": {
+            "description": "Število izbrisanih logov",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DeleteResult" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/logs/{dateFrom}/{dateTo}": {
+      "get": {
+        "summary": "Vrne loge med dvema datumoma",
+        "description": "Datum je lahko samo dan (2026-12-13), takrat je dateTo vključen v celoti, ali datum z uro (2026-12-13T11:00:00Z).",
+        "parameters": [
+          {
+            "name": "dateFrom",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "example": "2026-12-01" }
+          },
+          {
+            "name": "dateTo",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "example": "2026-12-31" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Seznam logov, urejen po času",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Log" }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Neveljaven datum ali dateFrom je za dateTo",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "invalid_date_range" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Log": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "timestamp": { "type": "string", "format": "date-time", "example": "2026-12-13T11:15:20.705Z" },
+          "level": { "type": "string", "enum": ["INFO", "WARN", "ERROR"] },
+          "url": { "type": "string", "example": "/users/me" },
+          "correlationId": { "type": "string", "example": "veriga-123" },
+          "service": { "type": "string", "example": "user-service" },
+          "message": { "type": "string", "example": "DELETE - HTTP 204" }
+        }
+      },
+      "TransferResult": {
+        "type": "object",
+        "properties": {
+          "saved": { "type": "integer", "example": 10 },
+          "skipped": { "type": "integer", "example": 0 }
+        }
+      },
+      "DeleteResult": {
+        "type": "object",
+        "properties": {
+          "deleted": { "type": "integer", "example": 10 }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" }
+        }
+      }
+    },
+    "responses": {
+      "InternalError": {
+        "description": "Napaka na strežniku (npr. RabbitMQ ali baza ni dosegljiva)",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": "internal_error" }
+          }
+        }
+      }
+    }
+  }
+}

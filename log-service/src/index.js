@@ -1,11 +1,15 @@
 const express = require('express')
+const swaggerUi = require('swagger-ui-express')
 const db = require('./db')
 const { transferLogs } = require('./rabbit')
+const openapi = require('./openapi.json')
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/
 const DAY_MS = 24 * 60 * 60 * 1000
 
 const app = express()
+
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi))
 
 app.post('/logs', async (req, res) => {
   const result = await transferLogs(db.saveLog)
