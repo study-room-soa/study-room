@@ -160,6 +160,38 @@ services:
       notification-db:
         condition: service_healthy
 
+  log-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${LOG_DB_NAME}
+    volumes:
+      - log-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${LOG_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  log-service:
+    build: ./log-service
+    ports:
+      - "3002:3000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@log-db:5432/${LOG_DB_NAME}
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_PORT: ${RABBITMQ_PORT}
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
+    depends_on:
+      log-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
   frontend:
     build: ./frontend
     ports:
@@ -187,4 +219,5 @@ volumes:
   user-db-data:
   review-db-data:
   notification-db-data:
+  log-db-data:
   rabbitmq-data:
