@@ -4,8 +4,10 @@ const auth = require('./auth')
 const notifications = require('./notifications')
 const preferences = require('./preferences')
 const openapi = require('./openapi.json')
+const log = require('./log')
 
 const app = express()
+app.use(log('notification-service'))
 app.use(express.json())
 
 app.use('/notifications', auth, notifications)
