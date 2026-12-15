@@ -32,7 +32,7 @@ router.post('/', async (req, res) => {
 
   // user's name for the text (call 6 to User Service), 2 s so Booking's 5 s timeout still covers the insert
   const user = await fetch(`${process.env.USER_SERVICE_URL}/users/${userId}`, {
-    headers: { authorization: req.headers.authorization },
+    headers: { authorization: req.headers.authorization, 'x-correlation-id': req.correlationId },
     signal: AbortSignal.timeout(2000)
   }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
 
