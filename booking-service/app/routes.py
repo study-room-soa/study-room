@@ -231,7 +231,8 @@ def cancel_booking(
     send_notification(
         booking.user_id,
         f"Your booking #{booking.id} has been cancelled.",
-        request.headers["Authorization"]
+        request.headers["Authorization"],
+        request.state.correlation_id
     )
     return booking
 
