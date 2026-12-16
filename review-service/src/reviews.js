@@ -38,7 +38,7 @@ router.post('/', async (req, res) => {
 
   // only a user with a booking for this room may review it (call 5 to Booking Service)
   const bookings = await fetch(`${process.env.BOOKING_SERVICE_URL}/bookings?userId=${userId}&roomId=${roomId}`, {
-    headers: { authorization: req.headers.authorization },
+    headers: { authorization: req.headers.authorization, 'x-correlation-id': req.correlationId },
     signal: AbortSignal.timeout(5000)
   }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
   if (!bookings) return res.status(502).json({ error: 'booking_service_unavailable' })

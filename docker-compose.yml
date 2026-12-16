@@ -126,8 +126,16 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@review-db:5432/${REVIEW_DB_NAME}
       JWT_SECRET: ${JWT_SECRET}
       BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_PORT: ${RABBITMQ_PORT}
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
     depends_on:
       review-db:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
 
   notification-db:

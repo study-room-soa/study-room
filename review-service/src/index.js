@@ -4,8 +4,10 @@ const auth = require('./auth')
 const reviews = require('./reviews')
 const issues = require('./issues')
 const openapi = require('./openapi.json')
+const log = require('./log')
 
 const app = express()
+app.use(log('review-service'))
 app.use(express.json())
 
 app.use('/reviews', auth, reviews)
