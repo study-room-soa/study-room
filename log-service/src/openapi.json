@@ -38,8 +38,8 @@
     },
     "/logs/{dateFrom}/{dateTo}": {
       "get": {
-        "summary": "Vrne loge med dvema datumoma",
-        "description": "Datum je lahko samo dan (2026-12-13), takrat je dateTo vključen v celoti, ali datum z uro (2026-12-13T11:00:00Z).",
+        "summary": "Vrne loge, ki so bili preneseni v bazo med dvema datumoma",
+        "description": "Filtrira po času prenosa v bazo (importedAt), rezultat je urejen po času nastanka loga (timestamp). Datum je lahko samo dan (2026-12-13), takrat je dateTo vključen v celoti, ali datum z uro (2026-12-13T11:00:00Z).",
         "parameters": [
           {
             "name": "dateFrom",
@@ -56,7 +56,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Seznam logov, urejen po času",
+            "description": "Seznam logov, urejen po času nastanka",
             "content": {
               "application/json": {
                 "schema": {
@@ -91,7 +91,8 @@
           "url": { "type": "string", "example": "/users/me" },
           "correlationId": { "type": "string", "example": "veriga-123" },
           "service": { "type": "string", "example": "user-service" },
-          "message": { "type": "string", "example": "DELETE - HTTP 204" }
+          "message": { "type": "string", "example": "DELETE - HTTP 204" },
+          "importedAt": { "type": "string", "format": "date-time", "example": "2026-12-13T15:00:02.118Z" }
         }
       },
       "TransferResult": {
