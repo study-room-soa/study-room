@@ -229,6 +229,15 @@ services:
       timeout: 5s
       retries: 10
 
+  heartbeat-service-sven:
+    build: ./heartbeat-service-sven
+    ports:
+      - "8002:8000"
+    environment:
+      HEARTBEAT_DATABASE_URL_SVEN: ${HEARTBEAT_SERVICE_CONNECTION_STRING}
+    profiles:
+      - heartbeat-sven
+
 volumes:
   room-db-data:
   booking-db-data:
