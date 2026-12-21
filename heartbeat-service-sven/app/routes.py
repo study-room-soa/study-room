@@ -41,7 +41,6 @@ def get_service_status(db: Session, service_name: str):
     return ServiceStatus(
         service_name=service_name,
         status="DOWN" if expired else heartbeat.status,
-        response_time_ms=heartbeat.response_time_ms,
         last_heartbeat=heartbeat.timestamp
     )
 

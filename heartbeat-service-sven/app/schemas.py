@@ -9,10 +9,6 @@ class HeartbeatCreate(BaseModel):
         max_length=100
     )
     status: Literal["UP", "DOWN"]
-    response_time_ms: int = Field(
-        alias="odzivniCasMs",
-        ge=0
-    )
 
 class HeartbeatResponse(HeartbeatCreate):
     id: int
@@ -25,10 +21,6 @@ class HeartbeatResponse(HeartbeatCreate):
 class ServiceStatus(BaseModel):
     service_name: str = Field(alias="imeStoritve")
     status: Literal["UP", "DOWN"]
-    response_time_ms: int | None = Field(
-        default=None,
-        alias="odzivniCasMs"
-    )
     last_heartbeat: datetime | None = Field(
         default=None,
         alias="zadnjiHeartbeat"
