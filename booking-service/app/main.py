@@ -7,13 +7,21 @@ from . import models
 from .routes import router
 from .clients import client
 from .middleware import logging_middleware
+import asyncio
+from contextlib import asynccontextmanager, suppress
+from .heartbeat import heartbeat_loop
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    task = asyncio.create_task(heartbeat_loop())
+
     try:
         yield
     finally:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
         client.close()
         engine.dispose()
 

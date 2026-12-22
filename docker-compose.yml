@@ -64,6 +64,7 @@ services:
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
       RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
+      HEARTBEAT_URL_SVEN: ${HEARTBEAT_URL_SVEN}
     depends_on:
       booking-db:
         condition: service_healthy
