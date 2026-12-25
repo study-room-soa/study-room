@@ -240,6 +240,15 @@ services:
     profiles:
       - heartbeat-sven
 
+  heartbeat-service-ena:
+    build: ./heartbeat-service-ena
+    ports:
+      - "8003:3000"
+    environment:
+      HEARTBEAT_DATABASE_URL_ENA: ${HEARTBEAT_DATABASE_URL_ENA}
+    profiles:
+      - heartbeat-ena
+
 volumes:
   room-db-data:
   booking-db-data:

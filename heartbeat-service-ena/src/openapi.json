@@ -1,0 +1,171 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "StudyRoom Heartbeat Service - Ena",
+    "version": "1.0.0",
+    "description": "Spremljanje delovanja mikrostoritev StudyRoom. Storitev je DOWN, če v zadnjih 90 sekundah ni poslala heartbeata."
+  },
+  "paths": {
+    "/heartbeats": {
+      "post": {
+        "summary": "Zabeleži heartbeat storitve",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/HeartbeatCreate" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Shranjen heartbeat",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Heartbeat" } }
+            }
+          },
+          "400": {
+            "description": "Neznana storitev, neveljaven status ali odzivni čas",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "unknown_service" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/services": {
+      "get": {
+        "summary": "Vrne trenutni status vseh storitev",
+        "responses": {
+          "200": {
+            "description": "Seznam statusov",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ServiceStatus" }
+                }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/services/{name}": {
+      "get": {
+        "summary": "Vrne status in čas zadnjega heartbeata storitve",
+        "parameters": [{ "$ref": "#/components/parameters/ServiceName" }],
+        "responses": {
+          "200": {
+            "description": "Podrobnosti storitve",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ServiceStatus" } }
+            }
+          },
+          "404": { "$ref": "#/components/responses/ServiceNotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/services/{name}/history": {
+      "get": {
+        "summary": "Vrne zadnjih 100 heartbeatov storitve, najnovejši so prvi",
+        "parameters": [{ "$ref": "#/components/parameters/ServiceName" }],
+        "responses": {
+          "200": {
+            "description": "Zgodovina heartbeatov in odzivnih časov",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Heartbeat" }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/ServiceNotFound" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "ServiceName": {
+        "name": "name",
+        "in": "path",
+        "required": true,
+        "schema": { "$ref": "#/components/schemas/ServiceName" }
+      }
+    },
+    "schemas": {
+      "ServiceName": {
+        "type": "string",
+        "enum": [
+          "room-service",
+          "booking-service",
+          "user-service",
+          "review-service",
+          "notification-service",
+          "log-service"
+        ],
+        "example": "user-service"
+      },
+      "HeartbeatCreate": {
+        "type": "object",
+        "required": ["imeStoritve", "status"],
+        "properties": {
+          "imeStoritve": { "$ref": "#/components/schemas/ServiceName" },
+          "status": { "type": "string", "enum": ["UP", "DOWN"] },
+          "odzivniCasMs": { "type": "integer", "minimum": 0, "nullable": true, "example": 42 }
+        }
+      },
+      "Heartbeat": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "imeStoritve": { "$ref": "#/components/schemas/ServiceName" },
+          "status": { "type": "string", "enum": ["UP", "DOWN"] },
+          "odzivniCasMs": { "type": "integer", "nullable": true, "example": 42 },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ServiceStatus": {
+        "type": "object",
+        "properties": {
+          "imeStoritve": { "$ref": "#/components/schemas/ServiceName" },
+          "status": { "type": "string", "enum": ["UP", "DOWN"] },
+          "zadnjiHeartbeat": { "type": "string", "format": "date-time", "nullable": true },
+          "odzivniCasMs": { "type": "integer", "nullable": true, "example": 42 }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": { "error": { "type": "string" } }
+      }
+    },
+    "responses": {
+      "ServiceNotFound": {
+        "description": "Storitev ne obstaja",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": "service_not_found" }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Napaka na strežniku",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": "internal_error" }
+          }
+        }
+      }
+    }
+  }
+}
