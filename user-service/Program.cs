@@ -2,6 +2,7 @@ using UserService.Auth;
 using UserService.Clients;
 using UserService.Data;
 using UserService.Errors;
+using UserService.Heartbeat;
 using UserService.Logging;
 using UserService.OpenApi;
 using UserService.Services;
@@ -15,6 +16,7 @@ builder.Services.AddUserServiceErrors();
 builder.Services.AddUserDatabase(builder.Configuration);
 builder.Services.AddUserServiceJwt(builder.Configuration);
 builder.Services.AddUserServiceClients(builder.Configuration);
+builder.Services.AddUserServiceHeartbeat(builder.Configuration);
 builder.Services.AddScoped<IUsersService, UsersService>();
 
 var app = builder.Build();

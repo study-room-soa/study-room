@@ -2,6 +2,7 @@ const express = require('express')
 const swaggerUi = require('swagger-ui-express')
 const db = require('./db')
 const { transferLogs } = require('./rabbit')
+const { startHeartbeats } = require('./heartbeat')
 const openapi = require('./openapi.json')
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/
@@ -39,5 +40,8 @@ app.use((err, req, res, next) => {
 })
 
 db.init().then(() => {
-  app.listen(3000, () => console.log('Log Service listening on port 3000'))
+  app.listen(3000, () => {
+    console.log('Log Service listening on port 3000')
+    startHeartbeats()
+  })
 })

@@ -28,6 +28,7 @@ services:
       RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
       RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
       HEARTBEAT_URL_SVEN: ${HEARTBEAT_URL_SVEN}
+      HEARTBEAT_URL_ENA: ${HEARTBEAT_URL_ENA}
     depends_on:
       room-db:
         condition: service_healthy
@@ -65,6 +66,7 @@ services:
       RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
       RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
       HEARTBEAT_URL_SVEN: ${HEARTBEAT_URL_SVEN}
+      HEARTBEAT_URL_ENA: ${HEARTBEAT_URL_ENA}
     depends_on:
       booking-db:
         condition: service_healthy
@@ -100,6 +102,8 @@ services:
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
       RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
+      HEARTBEAT_URL_SVEN: ${HEARTBEAT_URL_SVEN}
+      HEARTBEAT_URL_ENA: ${HEARTBEAT_URL_ENA}
     depends_on:
       user-db:
         condition: service_healthy
@@ -134,6 +138,8 @@ services:
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
       RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
+      HEARTBEAT_URL_SVEN: ${HEARTBEAT_URL_SVEN}
+      HEARTBEAT_URL_ENA: ${HEARTBEAT_URL_ENA}
     depends_on:
       review-db:
         condition: service_healthy
@@ -172,6 +178,8 @@ services:
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
       RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
+      HEARTBEAT_URL_SVEN: ${HEARTBEAT_URL_SVEN}
+      HEARTBEAT_URL_ENA: ${HEARTBEAT_URL_ENA}
     depends_on:
       notification-db:
         condition: service_healthy
@@ -204,6 +212,8 @@ services:
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
       RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
+      HEARTBEAT_URL_SVEN: ${HEARTBEAT_URL_SVEN}
+      HEARTBEAT_URL_ENA: ${HEARTBEAT_URL_ENA}
     depends_on:
       log-db:
         condition: service_healthy
@@ -214,6 +224,8 @@ services:
     build: ./frontend
     ports:
       - "80:80"
+    environment:
+      HEARTBEAT_URL: ${HEARTBEAT_URL_ENA}
 
   rabbitmq:
     image: rabbitmq:4-management
@@ -236,9 +248,18 @@ services:
     ports:
       - "8002:8000"
     environment:
-      HEARTBEAT_DATABASE_URL_SVEN: ${HEARTBEAT_SERVICE_CONNECTION_STRING}
+      HEARTBEAT_DATABASE_URL_SVEN: ${HEARTBEAT_DATABASE_URL_SVEN}
     profiles:
       - heartbeat-sven
+
+  heartbeat-service-ena:
+    build: ./heartbeat-service-ena
+    ports:
+      - "8003:3000"
+    environment:
+      HEARTBEAT_DATABASE_URL_ENA: ${HEARTBEAT_DATABASE_URL_ENA}
+    profiles:
+      - heartbeat-ena
 
 volumes:
   room-db-data:
