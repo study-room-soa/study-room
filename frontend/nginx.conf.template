@@ -65,6 +65,15 @@ server {
         proxy_pass http://$upstream;
     }
 
+    location = /api/status {
+        set $heartbeat "${HEARTBEAT_URL}";
+        proxy_pass $heartbeat/services;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header Authorization "";
+        proxy_ssl_server_name on;
+        proxy_read_timeout 90s;
+    }
+
     location /api/ {
         default_type application/json;
         return 404 '{"error":"not_found"}';

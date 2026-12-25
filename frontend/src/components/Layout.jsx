@@ -7,6 +7,7 @@ const links = [
   { to: '/', label: 'Domov', end: true },
   { to: '/ucilnice', label: 'Učilnice' },
   { to: '/rezervacije', label: 'Moje rezervacije' },
+  { to: '/status', label: 'Stanje storitev' },
 ]
 
 export default function Layout() {

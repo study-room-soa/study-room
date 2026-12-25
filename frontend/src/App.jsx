@@ -10,6 +10,7 @@ import NotificationsPage from './pages/NotificationsPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import RoomDetailPage from './pages/RoomDetailPage.jsx'
 import RoomsPage from './pages/RoomsPage.jsx'
+import StatusPage from './pages/StatusPage.jsx'
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="ucilnice/:id" element={<RoomDetailPage />} />
           <Route path="rezervacije" element={<MyBookingsPage />} />
           <Route path="obvestila" element={<NotificationsPage />} />
+          <Route path="status" element={<StatusPage />} />
         </Route>
       </Route>
 
